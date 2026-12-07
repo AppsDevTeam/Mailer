@@ -64,7 +64,7 @@ class Api {
 	 */
 	public function send(\Nette\Mail\Message $mail) {
 
-		$postData = \GuzzleHttp\json_encode($this->serializeMessage($mail));
+		$postData = json_encode($this->serializeMessage($mail), JSON_THROW_ON_ERROR);
 		$endPoint = rtrim($this->config['remote']['api'], '/');
 
 		$client = new Client;
@@ -76,8 +76,8 @@ class Api {
 					'Content-Type' => 'application/octet-stream',
 					'Connection' => 'Keep-Alive',
 					'Keep-Alive' => '300',
-					'Expect' => NULL, // do not send Expect: 100-continue
 				],
+				'expect' => false, // do not send Expect: 100-continue
 				"body" => $postData,
 				"timeout" => 3,
 			]);
