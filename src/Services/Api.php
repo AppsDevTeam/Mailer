@@ -85,12 +85,14 @@ class Api {
 			return TRUE;
 
 		} catch (\Exception $e) {
+			// Klíč je v URL a Guzzle dává URL do textu výjimky, který končí v logu a chybových e-mailech.
+			// Proto vlastní výjimka bez předchozí - Tracy by její text vypsal i v "Caused by".
+			$key = (string) $this->getRemoteKey($mail);
+			$error = 'Could not transfer mail to remote server (' . ($key !== '' ? str_replace([$key, rawurlencode($key)], '***', $e->getMessage()) : $e->getMessage()) . ').';
 
 			if ($this->config['error']['mode'] === AdtMailerExtension::ERROR_MODE_EXCEPTION) {
-				throw $e;
+				throw new ApiException($error, (int) $e->getCode());
 			}
-
-			$error = 'Could not transfer mail to remote server (' . $e->getMessage() . ').';
 
 			// create log directory
 			if (!file_exists($this->config['error']['logDir'])) {
